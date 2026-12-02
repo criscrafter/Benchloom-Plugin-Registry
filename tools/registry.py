@@ -29,10 +29,14 @@ from benchloom.plugin import BUILTIN_PLUGIN_DIR, PluginError, read_manifest
 ROOT = Path(__file__).resolve().parent.parent
 INDEX = ROOT / "index.json"
 MAX_BYTES = 25 * 1024 * 1024
+MAX_UNPACKED = 100 * 1024 * 1024  # all files in the .zip together, unpacked
 MARKER = re.compile(r"<!-- registry-check (\{.*?\}) -->")
 ATTACHMENT = re.compile(
     r"https://github\.com/(?:user-attachments/files|[\w.-]+/[\w.-]+/files)/\d+/[^\s)\]]+\.zip")
-PLUGIN_ID = re.compile(r"[a-z0-9][a-z0-9_.-]{0,63}")
+# as the plugin creator allows: the id becomes part of device ids ("acme.ps3005")
+# and of a Python module name, so no "." or "-"
+PLUGIN_ID = re.compile(r"[a-z][a-z0-9_]{0,63}")
+HARDWARE_LOG = "hardware-log.jsonl"  # the plugin creator's log of tries on instruments
 VERSION = re.compile(r"[0-9][0-9A-Za-z.+-]{0,31}")
 
 
@@ -72,6 +76,19 @@ def download(url: str, folder: Path) -> Path:
     return path
 
 
+def archive_name(plugin_id: str, version: str) -> str:
+    """``<id>-<version>.zip``, as Benchloom names a shared plugin (written out here:
+    Benchloom 0.2.2 has no plugin_install.archive_name)."""
+    return re.sub(r"[^\w.-]", "_", f"{plugin_id}-{version}") + ".zip"
+
+
+def md(text: str) -> str:
+    """Text from a submission, safe inside a comment: no code spans, tables or
+    @mentions broken out of."""
+    return (str(text).replace("`", "'").replace("|", "\\|").replace("@", "@​")
+            .replace("<", "&lt;").replace("\n", " "))
+
+
 # --- the list ----------------------------------------------------------------------
 def load_index() -> dict:
     return json.loads(INDEX.read_text(encoding="utf-8"))
@@ -94,16 +111,22 @@ def examine(body: str, author: str, folder: Path) -> tuple[dict, list[str], list
     problems, warnings = [], []
     archive = download(attachment(fields), folder)
     sha = hashlib.sha256(archive.read_bytes()).hexdigest()
-    info = plugin_install.peek(archive)
     with zipfile.ZipFile(archive) as zf:
         files = [(i.filename, i.file_size) for i in zf.infolist() if not i.is_dir()]
+    if sum(size for _name, size in files) > MAX_UNPACKED:
+        raise PluginError(f"the .zip unpacks to more than {MAX_UNPACKED // (1024 * 1024)} MB")
+    info = plugin_install.peek(archive)
     facts = {"sha256": sha, "id": info.id, "version": info.version, "name": info.name,
              "devices": [d.name for d in info.devices], "files": files,
              "author": author, "file": archive.name}
 
     if not PLUGIN_ID.fullmatch(info.id):
-        problems.append(f"the plugin id `{info.id}` must be lower-case letters, digits, "
-                        "`.`, `-` or `_`")
+        problems.append(f"the plugin id `{info.id}` must be lower-case letters, digits "
+                        "and `_`, starting with a letter")
+    if any(name.rsplit("/", 1)[-1] == HARDWARE_LOG for name, _size in files):
+        problems.append(f"the .zip holds `{HARDWARE_LOG}`, the plugin creator's log: it has "
+                        "your instruments' serial numbers and connections. Leave it out "
+                        "(Share → Submit to the online list does) and attach the .zip again")
     if not VERSION.fullmatch(info.version):
         problems.append(f"the version `{info.version}` must start with a digit, like 1.0.0")
     for key in ("plugin id", "version"):
@@ -171,10 +194,11 @@ def check() -> int:
                             '<!-- registry-check {"ok": false} -->')
             return 0
     ok = not problems
-    files = "\n".join(f"| `{name}` | {size:,} |" for name, size in facts["files"])
-    devices = ", ".join(facts["devices"]) or "(none)"
+    files = "\n".join(f"| `{md(name)}` | {size:,} |" for name, size in facts["files"])
+    devices = ", ".join(md(d) for d in facts["devices"]) or "(none)"
     lines = [f"### Automatic check: {'ready for review' if ok else 'not ready'}", "",
-             f"**{facts['name']}** {facts['version']} (`{facts['id']}`): {devices}", ""]
+             f"**{md(facts['name'])}** {md(facts['version'])} (`{md(facts['id'])}`): "
+             f"{devices}", ""]
     lines += [f"- ❌ {p}" for p in problems] + [f"- {w}" for w in warnings]
     lines += ["", "<details><summary>Files in the .zip</summary>", "",
               "| File | Bytes |", "|---|---|", files, "", "</details>", "",
@@ -214,14 +238,17 @@ def approve() -> int:
                             "was checked. Wait for the new check.")
             return 1
         tag = f"{facts['id']}-v{facts['version']}"
-        name = plugin_install.archive_name(plugin_install.peek(archive))
+        name = archive_name(facts["id"], facts["version"])
         asset = archive.rename(archive.with_name(name))
         repo = os.environ["GITHUB_REPOSITORY"]
         gh("release", "create", tag, str(asset), "--title", f"{facts['name']} {facts['version']}",
            "--notes", f"Submitted by @{author} in #{number}.")
         url = f"https://github.com/{repo}/releases/download/{tag}/{name}"
         entry = plugin_index.make_entry(asset, url)
-    entry.update(author=fields.get("author", "").strip() or author,
+    # make_entry puts the Benchloom version installed here as the oldest one the
+    # plugin works with; every Benchloom that reads this list can use it, so none
+    entry.update(benchloom="",
+                 author=fields.get("author", "").strip() or author,
                  license=fields.get("licence", "").strip(),
                  homepage=fields.get("homepage", "").strip()
                  or f"https://github.com/{repo}/issues/{number}",
@@ -234,7 +261,7 @@ def approve() -> int:
     subprocess.run(["git", "commit", "-m", f"List {entry['name']} {entry['version']} (#{number})"],
                    check=True, cwd=ROOT)
     subprocess.run(["git", "push"], check=True, cwd=ROOT)
-    comment(number, f"Published: **{entry['name']}** {entry['version']} is in the online "
+    comment(number, f"Published: **{md(entry['name'])}** {md(entry['version'])} is in the online "
                     "list now (Plugins → Browse online). Thank you!")
     gh("issue", "close", number)
     return 0
