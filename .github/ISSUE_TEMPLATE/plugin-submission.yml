@@ -1,0 +1,73 @@
+name: Submit a plugin
+description: Offer a Benchloom plugin (or a new version of one) for Plugins → Browse online.
+title: "Plugin: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for sharing! In Benchloom, **Plugins → Share → Submit to the online list**
+        saves your plugin as a .zip and opens this form already filled in.
+        Only the .zip has to be added by hand.
+
+        After you press **Create**, an automatic check comments within a minute or two.
+        A maintainer then reads the code; once it is approved, the plugin appears in
+        **Browse online** and this issue is closed.
+  - type: textarea
+    id: plugin-file
+    attributes:
+      label: Plugin file
+      description: Drag the plugin's .zip file into this box (at most 25 MB).
+      placeholder: Drop the .zip here
+    validations:
+      required: true
+  - type: input
+    id: plugin-id
+    attributes:
+      label: Plugin id
+      description: Filled in by Benchloom. Must match `id` in plugin.toml.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Filled in by Benchloom. A new version needs a higher number than the listed one.
+    validations:
+      required: true
+  - type: textarea
+    id: devices
+    attributes:
+      label: Devices
+      description: The instruments the plugin supports (filled in by Benchloom).
+  - type: textarea
+    id: tested
+    attributes:
+      label: Tested with
+      description: Which instruments did you try it with, and what worked? Say what was only tried with the simulator.
+      placeholder: "e.g. HP 6634A over an AR488 adapter: setting voltage and current, reading back measurements."
+    validations:
+      required: true
+  - type: input
+    id: licence
+    attributes:
+      label: Licence
+      description: The licence the plugin is under, e.g. MIT, GPL-3.0-or-later, AGPL-3.0-or-later.
+    validations:
+      required: true
+  - type: input
+    id: author
+    attributes:
+      label: Author
+      description: The name shown in Browse online. Leave empty to use your GitHub name.
+  - type: input
+    id: homepage
+    attributes:
+      label: Homepage
+      description: Optional, e.g. the plugin's own repository.
+  - type: checkboxes
+    id: rights
+    attributes:
+      label: Permission
+      options:
+        - label: I wrote this plugin, or have the right to share it under the licence above.
+          required: true
