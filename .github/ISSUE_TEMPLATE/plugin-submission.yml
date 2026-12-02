@@ -35,11 +35,6 @@ body:
     validations:
       required: true
   - type: textarea
-    id: devices
-    attributes:
-      label: Devices
-      description: The instruments the plugin supports (filled in by Benchloom).
-  - type: textarea
     id: tested
     attributes:
       label: Tested with
