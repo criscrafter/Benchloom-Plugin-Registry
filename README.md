@@ -14,7 +14,7 @@ Install plugins from people you trust.
 
 ## Sharing your plugin
 
-In Benchloom (0.2.3 or newer), open **Plugins**, select your plugin and choose
+In Benchloom (0.3.0 or newer), open **Plugins**, select your plugin and choose
 **Share → Submit to the online list**. Benchloom saves the plugin as a .zip and
 opens the [submission form](../../issues/new?template=plugin-submission.yml)
 in your browser, already filled in. Drag the .zip into the form, say which
