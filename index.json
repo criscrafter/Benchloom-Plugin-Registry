@@ -1,4 +1,22 @@
 {
   "format": 1,
-  "plugins": []
+  "plugins": [
+    {
+      "id": "weirdlabs_agilent",
+      "name": "Agilent 34405A",
+      "version": "1.1.3",
+      "download": "https://github.com/criscrafter/Benchloom-Plugin-Registry/releases/download/weirdlabs_agilent-v1.1.3/weirdlabs_agilent-1.1.3.zip",
+      "sha256": "c44cf8d8dd83bbb5bfc81ffe757e662e3aedcc2e5bc0325ce05dd1ae1a3019c1",
+      "description": "Model-specific SCPI commands over USB VISA. Hardware checks: USB identification, function selection and configuration readback on a 34405A.",
+      "author": "WeirdLabs",
+      "license": "AGPL-3.0-only",
+      "homepage": "https://github.com/criscrafter/Benchloom-Plugin-Registry/issues/1",
+      "devices": [
+        "Agilent 34405A"
+      ],
+      "benchloom": "",
+      "submitter": "Hogniz",
+      "issue": 1
+    }
+  ]
 }
