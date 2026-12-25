@@ -38,19 +38,19 @@
     {
       "id": "weirdlabs_hantek",
       "name": "Hantek DSO2D15",
-      "version": "1.3.1",
-      "download": "https://github.com/criscrafter/Benchloom-Plugin-Registry/releases/download/weirdlabs_hantek-v1.3.1/weirdlabs_hantek-1.3.1.zip",
-      "sha256": "8ac92f15f57bbf27f91cd42a601cf8e7be3e6823da50d5d3be1d48eba8625f64",
-      "description": "Model-specific SCPI commands over USB VISA. Hardware checks: USB identification and GEN OUT to CH1: frequency, Vpp, RMS and pulse widths on a DSO2D15.",
+      "version": "2.1.2",
+      "download": "https://github.com/criscrafter/Benchloom-Plugin-Registry/releases/download/weirdlabs_hantek-v2.1.2/weirdlabs_hantek-2.1.2.zip",
+      "sha256": "cd79ad7aa472229ffe2df9b4b0689a6074b92ae06bcb304ec61df3970e22636b",
+      "description": "Model-specific SCPI commands over USB VISA. Hardware checks: v2.1.0 on DSO2D15 firmware 250418.00: CH1 GEN OUT, sine and square wave measurements, waveform export, and AUTO/NORMAL switching with acquisition stopped and running.",
       "author": "WeirdLabs",
       "license": "AGPL-3.0-only",
-      "homepage": "https://github.com/criscrafter/Benchloom-Plugin-Registry/issues/2",
+      "homepage": "https://github.com/criscrafter/Benchloom-Plugin-Registry/issues/4",
       "devices": [
         "Hantek DSO2D15"
       ],
       "benchloom": "",
       "submitter": "Hogniz",
-      "issue": 2
+      "issue": 4
     },
     {
       "id": "weirdlabs_saleae",
