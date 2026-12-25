@@ -31,7 +31,11 @@ jobs:
         run: |
           permission=$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$WHO/permission" --jq .permission)
           case "$permission" in admin|maintain|write) ;; *) echo "not allowed: $permission"; exit 1;; esac
+      # the newest list, not the one from when the comment was written: an approval
+      # that waited for another one could not push its change otherwise
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

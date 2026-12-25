@@ -182,6 +182,22 @@ def last_check(number: str) -> dict | None:
     return found
 
 
+def published_sha(tag: str, name: str) -> str | None:
+    """The checksum of the .zip in the release ``tag``: "" if the release has no such
+    file, None if there is no release."""
+    try:
+        assets = json.loads(gh("release", "view", tag, "--json", "assets"))["assets"]
+    except subprocess.CalledProcessError as exc:
+        if "release not found" in (exc.stderr or ""):
+            return None
+        raise
+    if name not in [a["name"] for a in assets]:
+        return ""
+    with tempfile.TemporaryDirectory() as tmp:
+        gh("release", "download", tag, "--pattern", name, "--dir", tmp)
+        return hashlib.sha256((Path(tmp) / name).read_bytes()).hexdigest()
+
+
 # --- the commands ----------------------------------------------------------------------
 def check() -> int:
     number, author = os.environ["ISSUE_NUMBER"], os.environ["ISSUE_AUTHOR"]
@@ -241,8 +257,17 @@ def approve() -> int:
         name = archive_name(facts["id"], facts["version"])
         asset = archive.rename(archive.with_name(name))
         repo = os.environ["GITHUB_REPOSITORY"]
-        gh("release", "create", tag, str(asset), "--title", f"{facts['name']} {facts['version']}",
-           "--notes", f"Submitted by @{author} in #{number}.")
+        # an approval that failed after this step leaves its release behind; the next
+        # one goes on with it, if it holds exactly the approved file
+        existing = published_sha(tag, name)
+        if existing is None:
+            gh("release", "create", tag, str(asset),
+               "--title", f"{facts['name']} {facts['version']}",
+               "--notes", f"Submitted by @{author} in #{number}.")
+        elif existing != facts["sha256"]:
+            comment(number, f"Not published: the release `{tag}` exists already, without "
+                            "the approved file. Delete that release, then approve again.")
+            return 1
         url = f"https://github.com/{repo}/releases/download/{tag}/{name}"
         entry = plugin_index.make_entry(asset, url)
     # make_entry puts the Benchloom version installed here as the oldest one the
