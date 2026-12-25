@@ -19,6 +19,23 @@
       "issue": 3
     },
     {
+      "id": "weirdlabs_bitscope",
+      "name": "BitScope Micro",
+      "version": "0.1.1",
+      "download": "https://github.com/criscrafter/Benchloom-Plugin-Registry/releases/download/weirdlabs_bitscope-v0.1.1/weirdlabs_bitscope-0.1.1.zip",
+      "sha256": "c7c8d2cbb62b00a355c41c09ac9bf325128316d23426cb50e388a97d44e6196a",
+      "description": "Analog and eight-bit logic captures, waveform generator and clock via FTDI serial.",
+      "author": "WeirdLabs",
+      "license": "AGPL-3.0-only",
+      "homepage": "https://github.com/criscrafter/Benchloom-Plugin-Registry/issues/7",
+      "devices": [
+        "BitScope Micro BS05"
+      ],
+      "benchloom": "",
+      "submitter": "Hogniz",
+      "issue": 7
+    },
+    {
       "id": "weirdlabs_hantek",
       "name": "Hantek DSO2D15",
       "version": "1.3.1",
