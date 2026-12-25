@@ -34,6 +34,24 @@
       "benchloom": "",
       "submitter": "Hogniz",
       "issue": 2
+    },
+    {
+      "id": "weirdlabs_saleae",
+      "name": "Saleae Logic",
+      "version": "1.2.2",
+      "download": "https://github.com/criscrafter/Benchloom-Plugin-Registry/releases/download/weirdlabs_saleae-v1.2.2/weirdlabs_saleae-1.2.2.zip",
+      "sha256": "0a0f35af0249c58fcf9ebc2280a7d0bbc60361976cece21e56ad69334fa241b3",
+      "description": "Eight-channel digital capture through direct USB on Windows or the Logic 1.x scripting server.",
+      "author": "WeirdLabs",
+      "license": "AGPL-3.0-only",
+      "homepage": "https://github.com/criscrafter/Benchloom-Plugin-Registry/issues/6",
+      "devices": [
+        "Saleae Logic (direct USB)",
+        "Saleae Logic (original)"
+      ],
+      "benchloom": "",
+      "submitter": "Hogniz",
+      "issue": 6
     }
   ]
 }
